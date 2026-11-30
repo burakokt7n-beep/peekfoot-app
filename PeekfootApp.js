@@ -9,7 +9,13 @@ TouchableOpacity,
 StyleSheet,
 Alert,
 Linking,
+Image,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+
+
+
+
 
 const INITIAL_POSTS = [
 {
@@ -49,6 +55,8 @@ const [scanResults, setScanResults] = useState([
 { id: 's2', rate: '%85 Eşleşme', name: 'Krem Yün Karışımlı Kazak', query: 'krem yun kazak' },
 ]);
 const [savedItems, setSavedItems] = useState([]);
+ const [selectedImage, setSelectedImage] = useState(null);
+ 
 
 const handleEmailAuth = () => {
 if (!emailInput.includes('@') || passwordInput.length < 6) {
@@ -58,6 +66,37 @@ return;
 setUserEmail(emailInput.trim());
 setLoggedIn(true);
 };
+ const pickFromGallery = async () => {
+const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+if (!permission.granted) {
+Alert.alert('İzin Gerekli', 'Kıyafet taramak için galeri izni vermelisiniz.');
+return;
+}
+const result = await ImagePicker.launchImageLibraryAsync({
+mediaTypes: ['images'],
+allowsEditing: true,
+quality: 0.8,
+});
+if (!result.canceled && result.assets?.length > 0) {
+setSelectedImage(result.assets[0].uri);
+}
+};
+
+const takePhotoWithCamera = async () => {
+const permission = await ImagePicker.requestCameraPermissionsAsync();
+if (!permission.granted) {
+Alert.alert('İzin Gerekli', 'Anlık ürün taramak için kamera izni vermelisiniz.');
+return;
+}
+const result = await ImagePicker.launchCameraAsync({
+allowsEditing: true,
+quality: 0.8,
+});
+if (!result.canceled && result.assets?.length > 0) {
+setSelectedImage(result.assets[0].uri);
+}
+};
+ 
 
 const handleGoogleAuth = () => {
 setUserEmail('google.hesabi@gmail.com');
@@ -225,16 +264,24 @@ onPress={() => handleScanPost(post)}
 <View style={styles.rowGap}>
 <TouchableOpacity
 style={[styles.secondaryBtn, styles.flex1]}
-onPress={() => handleSimulateScan('Kamera')}
+onPress={() => takePhotoWithCamera()}
 >
 <Text style={styles.secondaryBtnText}>Kamera</Text>
 </TouchableOpacity>
 <TouchableOpacity
 style={[styles.secondaryBtn, styles.flex1]}
-onPress={() => handleSimulateScan('Galeri')}
+onPress={() => pickFromGallery()}
 >
 <Text style={styles.secondaryBtnText}>Galeri</Text>
 </TouchableOpacity>
+ {selectedImage && (
+<Image
+source={{ uri: selectedImage }}
+style={{ width: '100%', height: 220, borderRadius: 12, marginTop: 12 }}
+resizeMode="cover"
+/>
+)}
+ 
 </View>
 
 <Text style={[styles.sectionTitle, { marginTop: 18 }]}>Eşleşme Sonuçları</Text>
